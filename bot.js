@@ -47,23 +47,23 @@ function itemText(item) {
 
 async function movementTest(bot) {
   const stages = [
-    { name: 'chodzenie', controls: ['forward'], ms: 4000 },
-    { name: 'sprint', controls: ['forward', 'sprint'], ms: 4000 },
-    { name: 'skoki', controls: ['forward', 'jump'], ms: 4000 },
-    { name: 'sprint + skoki', controls: ['forward', 'sprint', 'jump'], ms: 4000 },
-    { name: 'cofanie', controls: ['back'], ms: 2500 },
-    { name: 'postoj', controls: [], ms: 2500 }
+    { name: 'chodzenie', controls: ['forward'], ms: 3500 },
+    { name: 'sprint', controls: ['forward', 'sprint'], ms: 4500 },
+    { name: 'skok podczas ruchu', controls: ['forward', 'jump'], ms: 3500 },
+    { name: 'sprint i skoki', controls: ['forward', 'sprint', 'jump'], ms: 3500 },
+    { name: 'ruch w bok', controls: ['left'], ms: 1800 },
+    { name: 'cofanie', controls: ['back'], ms: 1800 },
+    { name: 'odpoczynek', controls: [], ms: 1200 }
   ];
   for (const stage of stages) {
     if (!bot.entity || bot.health <= 0) break;
     bot.clearControlStates();
-    for (const c of stage.controls) bot.setControlState(c, true);
+    for (const control of stage.controls) bot.setControlState(control, true);
     console.log('[RUCH] ' + stage.name);
     await sleep(stage.ms);
   }
   bot.clearControlStates();
 }
-
 async function aimTest(bot) {
   console.log('[AIM] Test kontrolowanych obrotów kamery.');
   const startYaw = bot.entity.yaw;
@@ -127,16 +127,18 @@ async function inspectStats(bot) {
 }
 
 async function main() {
-  console.log('\n=== PlayerCHEATSstats Bot Tester ===');
+  console.log('\\n=== PlayerCHEATSstats Long Bot Tester ===');
   console.log('Nick: ' + BOT_NAME + ' | Minecraft: ' + MC_VERSION);
-  console.log('Uruchamiaj wyłącznie na serwerze, na którym masz zgodę. Test nie używa cheatów ani exploitów.\\n');
+  console.log('Testuj tylko na swoim serwerze lub za zgodą administratora.\\n');
   const host = await ask('Adres serwera: ');
   const port = Number(await ask('Port [25565]: ', '25565'));
   const auth = (await ask('Logowanie: offline czy microsoft [offline]: ', 'offline')).toLowerCase();
+  const durationMinutes = Number(await ask('Czas testu w minutach [10, max 60]: ', '10'));
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Nieprawidłowy adres lub port.');
   if (!['offline', 'microsoft'].includes(auth)) throw new Error('Wybierz offline albo microsoft.');
+  if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 60) throw new Error('Czas musi wynosić 1–60 minut.');
 
-  console.log('\nŁączenie z ' + host + ':' + port + ' ...');
+  console.log('\\nŁączenie z ' + host + ':' + port + ' ...');
   const bot = mineflayer.createBot({
     host, port, username: BOT_NAME, auth, version: MC_VERSION, hideErrors: false
   });
@@ -147,22 +149,37 @@ async function main() {
       rl.close();
     }
   };
-
   bot.once('login', () => console.log('[OK] Zalogowano jako ' + BOT_NAME));
   bot.once('spawn', async () => {
     console.log('[OK] Bot pojawił się w świecie.');
     try {
       await sleep(2000);
-      await movementTest(bot);
-      await aimTest(bot);
-      const combatResult = await combatTest(bot);
-      await interactionTest(bot);
-      await sleep(1000);
+      const endAt = Date.now() + durationMinutes * 60 * 1000;
+      let cycle = 0;
+      let nextStatus = Date.now() + 60000;
+      console.log('[TEST] Długość: ' + durationMinutes + ' min. Bot będzie zbierał próbki zachowania.');
+      while (Date.now() < endAt && bot.entity && bot.health > 0) {
+        cycle++;
+        console.log('\\n[CYKL ' + cycle + ']');
+        await movementTest(bot);
+        await aimTest(bot);
+        if (cycle % 2 === 0) await combatTest(bot);
+        await interactionTest(bot);
+        if (Date.now() >= nextStatus) {
+          const left = Math.max(0, Math.ceil((endAt - Date.now()) / 60000));
+          console.log('[POSTĘP] Minęło około ' + (durationMinutes - left) + ' min; pozostało około ' + left + ' min.');
+          nextStatus = Date.now() + 60000;
+        }
+        await sleep(1500);
+      }
+      bot.clearControlStates();
+      console.log('\\n[TEST] Zakończono zbieranie próbek po ' + cycle + ' cyklach.');
+      await sleep(1500);
       const score = await inspectStats(bot);
       if (score === null) {
         console.log('PODEJRZENIE CHEATÓW: BRAK DANYCH');
         console.log('WYNIK CSS: BRAK DANYCH');
-        bot.chat('Tester ' + BOT_NAME + ': brak danych CSS w panelu /pcs.');
+        bot.chat('Tester ' + BOT_NAME + ': brak odczytywalnego wyniku CSS w panelu /pcs.');
       } else {
         const verdict = score >= 50 ? 'TAK' : 'NIE';
         console.log('PODEJRZENIE CHEATÓW: ' + verdict);
