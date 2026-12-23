@@ -72,7 +72,7 @@ async function combatTest(bot) {
     return 'brak moba w zasięgu';
   }
   console.log('[COMBAT] Cel testowy: ' + (target.name || target.displayName || 'mob'));
-  for (let i = 0; i < 3 && target.isValid; i++) {
+  for (let i = 0; i < 3 && target.isValid !== false; i++) {
     if (!bot.entity || bot.entity.position.distanceTo(target.position) > 3.5) break;
     await bot.lookAt(target.position.offset(0, 0.5, 0), true);
     bot.attack(target);
@@ -106,7 +106,7 @@ async function inspectStats(bot) {
 }
 
 async function main() {
-  console.log('\\n=== PlayerCHEATSstats Bot Tester ===');
+  console.log('\n=== PlayerCHEATSstats Bot Tester ===');
   console.log('Nick: ' + BOT_NAME + ' | Minecraft: ' + MC_VERSION);
   console.log('Uruchamiaj wyłącznie na serwerze, na którym masz zgodę. Test nie używa cheatów ani exploitów.\\n');
   const host = await ask('Adres serwera: ');
@@ -115,7 +115,7 @@ async function main() {
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Nieprawidłowy adres lub port.');
   if (!['offline', 'microsoft'].includes(auth)) throw new Error('Wybierz offline albo microsoft.');
 
-  console.log('\\nŁączenie z ' + host + ':' + port + ' ...');
+  console.log('\nŁączenie z ' + host + ':' + port + ' ...');
   const bot = mineflayer.createBot({
     host, port, username: BOT_NAME, auth, version: MC_VERSION, hideErrors: false
   });
@@ -138,12 +138,12 @@ async function main() {
       await interactionTest(bot);
       await sleep(1000);
       const report = await inspectStats(bot);
-      console.log('\\n=== WYNIKI TESTÓW ===');
+      console.log('\n=== WYNIKI TESTÓW ===');
       console.log('Ruch: wykonano');
       console.log('Aim/kamera: wykonano kontrolowane obroty');
       console.log('Combat: ' + combatResult);
       console.log('Interakcje: wykonano machnięcia ręką');
-      console.log('GUI: ' + report + '\\n');
+      console.log('GUI: ' + report + '\n');
       const chatReport = ('Tester ' + BOT_NAME + ': ruch, aim, combat (' + combatResult + '), interakcje. ' + clean(report)).slice(0, 240);
       bot.chat(chatReport);
       console.log('[OK] Wysłano krótkie podsumowanie na czat.');
