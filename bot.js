@@ -120,8 +120,8 @@ async function inspectStats(bot) {
     if (s) lines.push(s);
   }
   const allText = [clean(win.title), ...lines].join(' | ');
-  const match = allText.match(/\\bCSS\\s*(\\d{1,3})\\s*%/i)
-    || allText.match(/(?:podejrzen|suspicion|risk)[^0-9]{0,30}(\\d{1,3})\\s*%/i);
+  const match = allText.match(/\bCSS\s*(\d{1,3})\s*%/i)
+    || allText.match(/(?:podejrzen|suspicion|risk)[^0-9]{0,30}(\d{1,3})\s*%/i);
   if (!match) return null;
   return Math.max(0, Math.min(100, Number(match[1])));
 }
