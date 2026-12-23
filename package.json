@@ -1,0 +1,16 @@
+{
+  "name": "playercheatsstats-bot-tester",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Controlled Minecraft 1.21.11 movement and PlayerCHEATSstats GUI tester",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "mineflayer": "^4.33.0"
+  }
+}
