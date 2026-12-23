@@ -127,9 +127,9 @@ async function inspectStats(bot) {
 }
 
 async function main() {
-  console.log('\\n=== PlayerCHEATSstats Long Bot Tester ===');
+  console.log('\n=== PlayerCHEATSstats Long Bot Tester ===');
   console.log('Nick: ' + BOT_NAME + ' | Minecraft: ' + MC_VERSION);
-  console.log('Testuj tylko na swoim serwerze lub za zgodą administratora.\\n');
+  console.log('Testuj tylko na swoim serwerze lub za zgodą administratora.\n');
   const host = await ask('Adres serwera: ');
   const port = Number(await ask('Port [25565]: ', '25565'));
   const auth = (await ask('Logowanie: offline czy microsoft [offline]: ', 'offline')).toLowerCase();
@@ -138,7 +138,7 @@ async function main() {
   if (!['offline', 'microsoft'].includes(auth)) throw new Error('Wybierz offline albo microsoft.');
   if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 60) throw new Error('Czas musi wynosić 1–60 minut.');
 
-  console.log('\\nŁączenie z ' + host + ':' + port + ' ...');
+  console.log('\nŁączenie z ' + host + ':' + port + ' ...');
   const bot = mineflayer.createBot({
     host, port, username: BOT_NAME, auth, version: MC_VERSION, hideErrors: false
   });
@@ -160,7 +160,7 @@ async function main() {
       console.log('[TEST] Długość: ' + durationMinutes + ' min. Bot będzie zbierał próbki zachowania.');
       while (Date.now() < endAt && bot.entity && bot.health > 0) {
         cycle++;
-        console.log('\\n[CYKL ' + cycle + ']');
+        console.log('\n[CYKL ' + cycle + ']');
         await movementTest(bot);
         await aimTest(bot);
         if (cycle % 2 === 0) await combatTest(bot);
@@ -173,7 +173,7 @@ async function main() {
         await sleep(1500);
       }
       bot.clearControlStates();
-      console.log('\\n[TEST] Zakończono zbieranie próbek po ' + cycle + ' cyklach.');
+      console.log('\n[TEST] Zakończono zbieranie próbek po ' + cycle + ' cyklach.');
       await sleep(1500);
       const score = await inspectStats(bot);
       if (score === null) {
