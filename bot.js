@@ -90,19 +90,20 @@ async function interactionTest(bot) {
 }
 
 async function inspectStats(bot) {
-  console.log('[PCS] Wysyłam /pcs ' + BOT_NAME);
   bot.chat('/pcs ' + BOT_NAME);
-  await sleep(3000);
+  await sleep(3500);
   const win = bot.currentWindow;
-  if (!win) return 'Nie otwarto panelu /pcs. Sprawdź uprawnienie playercheatsstats.view i komendę.';
+  if (!win) return null;
   const lines = [];
   for (const item of (win.slots || [])) {
     const s = itemText(item);
     if (s) lines.push(s);
   }
-  const title = clean(win.title);
-  return ['Panel: ' + (title || 'bez tytułu'), ...[...new Set(lines)].slice(0, 12)].join(' | ')
-    || 'Panel otwarty, ale nie udało się odczytać opisów przedmiotów.';
+  const allText = [clean(win.title), ...lines].join(' | ');
+  const match = allText.match(/\\bCSS\\s*(\\d{1,3})\\s*%/i)
+    || allText.match(/(?:podejrzen|suspicion|risk)[^0-9]{0,30}(\\d{1,3})\\s*%/i);
+  if (!match) return null;
+  return Math.max(0, Math.min(100, Number(match[1])));
 }
 
 async function main() {
@@ -137,16 +138,17 @@ async function main() {
       const combatResult = await combatTest(bot);
       await interactionTest(bot);
       await sleep(1000);
-      const report = await inspectStats(bot);
-      console.log('\n=== WYNIKI TESTÓW ===');
-      console.log('Ruch: wykonano');
-      console.log('Aim/kamera: wykonano kontrolowane obroty');
-      console.log('Combat: ' + combatResult);
-      console.log('Interakcje: wykonano machnięcia ręką');
-      console.log('GUI: ' + report + '\n');
-      const chatReport = ('Tester ' + BOT_NAME + ': ruch, aim, combat (' + combatResult + '), interakcje. ' + clean(report)).slice(0, 240);
-      bot.chat(chatReport);
-      console.log('[OK] Wysłano krótkie podsumowanie na czat.');
+      const score = await inspectStats(bot);
+      if (score === null) {
+        console.log('PODEJRZENIE CHEATÓW: BRAK DANYCH');
+        console.log('WYNIK CSS: BRAK DANYCH');
+        bot.chat('Tester ' + BOT_NAME + ': brak danych CSS w panelu /pcs.');
+      } else {
+        const verdict = score >= 50 ? 'TAK' : 'NIE';
+        console.log('PODEJRZENIE CHEATÓW: ' + verdict);
+        console.log('WYNIK CSS: ' + score + '%');
+        bot.chat(('PODEJRZENIE CHEATÓW: ' + verdict + ' | WYNIK CSS: ' + score + '%').slice(0, 240));
+      }
     } catch (e) {
       console.error('[BŁĄD TESTU]', e.message);
     } finally {
