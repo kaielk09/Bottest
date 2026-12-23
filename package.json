@@ -11,6 +11,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "mineflayer": "^4.33.0"
+    "mineflayer": "^4.39.1"
   }
 }
