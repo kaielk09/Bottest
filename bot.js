@@ -15,14 +15,34 @@ async function ask(q, fallback = '') {
 function clean(v) {
   return String(v ?? '').replace(/§[0-9A-FK-OR]/gi, '').replace(/\s+/g, ' ').trim();
 }
+function stringsFrom(value, out = []) {
+  if (value == null) return out;
+  if (typeof value === 'string') {
+    const s = value.trim();
+    if (!s) return out;
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && typeof parsed === 'object') stringsFrom(parsed, out);
+      else out.push(s);
+    } catch { out.push(s); }
+    return out;
+  }
+  if (Array.isArray(value)) {
+    for (const v of value) stringsFrom(v, out);
+    return out;
+  }
+  if (typeof value === 'object') {
+    if (typeof value.text === 'string') out.push(value.text);
+    for (const [key, v] of Object.entries(value)) {
+      if (key !== 'text') stringsFrom(v, out);
+    }
+  }
+  return out;
+}
 function itemText(item) {
   if (!item) return '';
-  const parts = [clean(item.displayName), clean(item.customName)];
-  try {
-    const lore = item.nbt?.value?.display?.value?.Lore?.value?.value;
-    if (Array.isArray(lore)) parts.push(...lore.map(clean));
-  } catch {}
-  return [...new Set(parts.filter(Boolean))].join(' — ');
+  return [...new Set([item.displayName, item.customName, item.nbt]
+    .flatMap(v => stringsFrom(v)).map(clean).filter(Boolean))].join(' — ');
 }
 
 async function movementTest(bot) {
